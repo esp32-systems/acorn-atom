@@ -80,6 +80,7 @@ static int _CodeOf(char c) {
 #define DOWN_FRAMES     (3)                                                         // The ROM wants a key up for six before the next
 #define KEY_FRAMES      (12)
 #define LINE_FRAMES     (20)
+#define HOLD_FRAMES     (8)                                                         // A key stays down this long, waiting for it to look again.
 #define OWN_FRAMES      (25)                                                        // If the ROM hasn't looked for this long, the program does it itself.
 
 static char typing[512];
@@ -104,10 +105,14 @@ bool KEYIsStarting(void) { return typeAt >= 0 && isAsked; }
  */
 static int _Typed(void) {
     if (typeAt < 0) return -1;
-    if (wasScanned) unasked = 0;
-    else if (isAsked || TAPIsTurning() || FDCIsBusy(&atm.fdc) || ++unasked < OWN_FRAMES) return -1;
-    wasScanned = false;
     const char c = typing[typeAt];
+    if (wasScanned) unasked = 0;
+    else {
+        unasked++;
+        const bool isHeld = typeFrame > 0 && typeFrame < DOWN_FRAMES && unasked < HOLD_FRAMES; // (Some programs look only now and then.)
+        if (isAsked || TAPIsTurning() || FDCIsBusy(&atm.fdc) || unasked < OWN_FRAMES) return isHeld ? _CodeOf(c) : -1;
+    }
+    wasScanned = false;
     if (c == '\0') { typeAt = -1;return -1; }
     const int code = (typeFrame < DOWN_FRAMES) ? _CodeOf(c) : -1;
     if (++typeFrame >= ((c == '\n') ? LINE_FRAMES : KEY_FRAMES)) { typeFrame = 0;typeAt++; }

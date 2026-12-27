@@ -151,6 +151,7 @@ bool KEEPINRAM(TAPLevel)(int64_t now) {
     const int64_t by = now - looked;
     looked = now;
     _Move(&head,(by > 0 && by < LOOKING) ? by : 0);
+    if (isFast) while (head.kind == ITEM_BYTE) _Next(&head);                        // It is looking for the next tone.
     if (head.kind == ITEM_TONE) return (head.done * (TONE_HZ * 2) / ATM_CLOCK) & 1;
     if (head.kind != ITEM_BYTE) return false;
     const int thirds = (int)head.done * 3,bit = thirds / 10000,part = thirds % 10000;
@@ -386,29 +387,71 @@ void TAPFlush(void) {
 
 void TAPUpdate(void) { if (isChanged && ATMClock() - recorded > SAVE_AFTER) TAPFlush(); }
 
+// *******************************************************************************************
+//
+//                                    What to type to start it
+//
+// *******************************************************************************************
+
+#define BASIC_START     (0x0D)                                                      // The first byte of a program in BASIC
+#define TEXT            (0x2900)                                                    // Where it is
+#define SCREEN          (0x8000)
+#define ROM_PROMPT      (0xC2B2)                                                    // Where SAVE says that one starts. (Others use RUN's, $CE86.)
+
+typedef struct { char name[16];int number,count,load,start,first,second; } TAPEBLOCK;
+
+static int _Following(HEAD *h) {
+    do { _Next(h); } while (h->kind != ITEM_BYTE && h->kind != ITEM_NONE);
+    return (h->kind == ITEM_NONE) ? -1 : h->value;
+}
+
 /**
- * @return     What to type to start it. A program in BASIC starts at an address that is in the ROM.
+ * @brief      Find the next block, and leave the head after it.
+ */
+static bool _NextBlock(HEAD *h,TAPEBLOCK *b) {
+    int stars = 0,n = 0,d;
+    memset(b,0,sizeof(*b));
+    while ((d = _Following(h)) >= 0) {
+        if (stars < 4) { stars = (d == '*') ? stars + 1 : 0;continue; }
+        if (d != '\r') { b->name[n++] = d;if (n >= 14) stars = n = 0;continue; }
+        uint8_t facts[8];                                                           // Its flag, number, length - 1, start and load address
+        for (int i = 0;i < 8;i++) facts[i] = _Following(h);
+        b->name[n] = '\0';
+        b->number = (facts[1] << 8) | facts[2];b->count = (facts[0] & FLAG_DATA) ? facts[3] + 1 : 0;
+        b->start = (facts[4] << 8) | facts[5];b->load = (facts[6] << 8) | facts[7];
+        for (int i = 0;i < b->count;i++) { d = _Following(h);if (i == 0) b->first = d;if (i == 1) b->second = d; }
+        return h->kind != ITEM_NONE;
+    }
+    return false;
+}
+
+/**
+ * @return     What to type. It is LOAD and RUN for BASIC, *RUN for what isn't (or says that it starts at the ROM's RUN), and *LOAD and RUN for BASIC that has its variables' memory
+ *             saved with it, from $2800. (One, The Africa Diamond, has a first line that looks like the end, so that RUN won't.) If the first file is only a list of what is on the tape, that is shown, unless there is one program.
  */
 const char *TAPCommand(void) {
-    static char text[48];
+    static char text[64];
     HEAD h;
-    char name[16] = "";
-    int n = -4,start = 0xCE86;                                                      // Characters of the name. Before it, the four *s
+    TAPEBLOCK b,first;
+    int programs = 0,files = 0;
+    bool isBasic = false,isWhole = false,isIndex = false,isLocked = false;
+    memset(&first,0,sizeof(first));
     _Rewind(&h);
-    for (int bytes = 0;bytes < 4096;bytes++) {
-        do { _Next(&h); } while (h.kind != ITEM_BYTE && h.kind != ITEM_NONE);
-        if (h.kind == ITEM_NONE) break;
-        if (n < 0) { n = (h.value == '*') ? n + 1 : -4;continue; }
-        if (h.value != '\r' && n < 14) { name[n++] = h.value;continue; }
-        name[n] = '\0';
-        for (int i = 0;i < 6 && h.kind == ITEM_BYTE;i++) {                          // Its flag, number, length, and where it starts
-            do { _Next(&h); } while (h.kind != ITEM_BYTE && h.kind != ITEM_NONE);
-            start = ((start << 8) | h.value) & 0xFFFF;
-        }
-        break;
+    while (_NextBlock(&h,&b)) {
+        if (b.number == 1 && strcmp(b.name,first.name) == 0 && b.load == TEXT && b.first == BASIC_START) isWhole = true;
+        if (b.number != 0) continue;
+        if (files == 0) isIndex = b.load == SCREEN && b.start == SCREEN;
+        else if (b.load <= TEXT || b.load == SCREEN + 0x200 || b.load == SCREEN + 0x1E0) programs++;
+        if (files == 0 || (isIndex && files == 1)) { first = b;isWhole = false;isBasic = b.first == BASIC_START && (b.start == b.load || b.start == ROM_PROMPT); }
+        files++;
     }
     const char *key = isFast ? "" : " ";                                            // For PLAY TAPE
-    if (start >= 0xC000) snprintf(text,sizeof(text),"LOAD\"%s\"\n%sRUN\n",name,key); else snprintf(text,sizeof(text),"*RUN\"%s\"\n%s",name,key);
+    if (!isIndex || programs < 2) isLocked = first.first == BASIC_START && first.load == TEXT && first.second >= 0x80;
+    if (isIndex && programs > 1) snprintf(text,sizeof(text),"*LOAD\"INDEX\"\n%s",key);
+    else if (isLocked) snprintf(text,sizeof(text),"*LOAD\"%s\"\n%s?#2901=0\nRUN\n",first.name,key);
+    else if (isWhole) snprintf(text,sizeof(text),"*LOAD\"%s\"\n%sRUN\n",first.name,key);
+    else if (isBasic || files == 0) snprintf(text,sizeof(text),"LOAD\"%s\"\n%sRUN\n",first.name,key);
+    else snprintf(text,sizeof(text),"*RUN\"%s\"\n%s",first.name,key);
     return text;
 }
 
