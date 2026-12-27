@@ -44,7 +44,7 @@ $(INTERRUPT): $(DORMANN) ihex2bin.py
 	python3 ihex2bin.py $(BUILD)/as65/6502_interrupt_test.hex $@
 
 #
-#       The core is built both ways : a switch, and as the CreatiVision has it (see m6502_execute.h).
+#       The core is built both ways : a switch, and as the Atom has it (see m6502_execute.h).
 #
 $(BUILD)/plain: $(SOURCES) $(HEADERS)
 	mkdir -p $(BUILD)

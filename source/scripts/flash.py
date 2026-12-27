@@ -3,7 +3,7 @@
 #
 #       Name :      flash.py
 #       Purpose :   Put a ready made version on the board : GitHub's latest, or a file.
-#       Date :      25th December 2026
+#       Date :      27th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
 # *******************************************************************************************
@@ -17,8 +17,8 @@
 #
 import glob,os,shutil,subprocess,sys,tempfile
 
-REPOSITORY = "esp32-systems/acorn-bbc-micro"
-NAME = "bbc-board"
+REPOSITORY = "esp32-systems/acorn-atom"
+NAME = "atom-board"
 
 def Esptool():
     found = shutil.which("esptool") or next(iter(glob.glob(os.path.expanduser("~/.platformio/penv/*/esptool*"))),None)

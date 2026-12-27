@@ -28,7 +28,7 @@ static void _Feedback(uint8_t data) {
 #define M6502_READ(a)         (flatMemory[a])
 #define M6502_WRITE(a,d)      { if ((a) == 0xBFFC && feedbackPort) { _Feedback(d);M6502_RELOAD_LINES(); } else flatMemory[a] = (d); }
 #ifdef TEST_HOOKS                                                                   // The fast
-#define M6502_READ_ZP(a)      (flatMemory[a])                                         // paths, threaded, as the CreatiVision.
+#define M6502_READ_ZP(a)      (flatMemory[a])                                         // paths, threaded, as the Atom.
 #define M6502_WRITE_ZP(a,d)   { flatMemory[a] = (d); }
 #define M6502_READ_STACK(a)   (flatMemory[a])
 #define M6502_WRITE_STACK(a,d) { flatMemory[a] = (d); }
