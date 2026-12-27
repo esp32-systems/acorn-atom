@@ -59,6 +59,22 @@ static bool _SavePicture(const char *name) {
 static FILE *samples = NULL;
 static void _SaveSample(int16_t s) { if (samples != NULL) fwrite(&s,sizeof(s),1,samples); }
 
+#define LATE_MS         (20000)
+#define LOOK_MS         (1000)
+
+/**
+ * @brief      If it had to wait for its ROMs they are being copied now, and the first is enough to start with. So for a while look for
+ *             the others, and restart when one comes.
+ */
+static void _LateROMs(uint32_t since) {
+    static uint32_t last = 0;
+    if (COMClock() - since > LATE_MS || COMClock() - last < LOOK_MS) return;
+    last = COMClock();
+    bool found = false;
+    for (int i = 0;roms[i].name != NULL;i++) if (roms[i].data == NULL && ROMTryAgain(ATM_NAME,&roms[i])) found = true;
+    if (found) { ATMSetROMs(roms);INPRestart(); }
+}
+
 static void _Restart(int how) { if (how == 2) INPStartTape(); else if (how == 1) INPStartDisk(); else INPRestart(); }
 
 static bool _Load(const char *file,bool *isTape) {
@@ -96,7 +112,10 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     NETInitialise();
     if (!ATMInitialise()) { LOG("Not enough memory");return 1; }
+    const uint32_t asked = COMClock();
     if (!ROMLoad(ATM_NAME,roms,CTLUpdate)) return 1;
+    const uint32_t loaded = COMClock();
+    const bool hadToWait = loaded - asked > LOOK_MS;
     ATMSetROMs(roms);
     if (AUDInitialise(SNDGetSampleFrequency())) SNDSetSource(AUDFill);
     INPInitialise();
@@ -131,6 +150,7 @@ int MAINPROGRAM(void) {
     while (COMAppRunning()) {
         const uint64_t from = COMClockMicroseconds();
         CTLUpdate();
+        if (hadToWait) _LateROMs(loaded);
         if (MENUpdate()) { COMUpdate();continue; }
         INPUpdate();
         while (ATMUpdate()) {

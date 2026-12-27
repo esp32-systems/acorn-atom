@@ -28,6 +28,7 @@
 #define SHIFTED         (0x80)                                                      // Of a code : with SHIFT
 #define NONE            (0xFF)
 
+#define ONLY_SHIFT      (AT(15,0) | SHIFTED)                                        // (There is no row 15.)
 #define CODE_UP         AT(2,0)
 #define CODE_RIGHT      AT(3,0)
 #define CODE_LOCK       AT(4,0)
@@ -85,6 +86,7 @@ static int _CodeOf(char c) {
 
 static char typing[512];
 static int typeAt = -1,typeFrame = 0;                                               // -1 : not typing
+static bool isIgnored = false;                                                      // The keys themselves, while it starts a program. (The menu's RETURN may be down.)
 static bool isAsked = false;                                                        // Only when the ROM looks at the keyboard
 static bool wasScanned = false;
 static int unasked = 0;                                                             // Frames since it last did
@@ -96,7 +98,7 @@ static void _Type(const char *text,bool whenAsked) {
     typeAt = typeFrame = 0;isAsked = whenAsked;wasScanned = false;
 }
 void KEYType(const char *text) { _Type(text,false); }
-void KEYTypeWhenAsked(const char *text) { _Type(text,true); }
+void KEYTypeWhenAsked(const char *text) { _Type(text,true);isIgnored = true; }
 bool KEYIsTyping(void) { return typeAt >= 0; }
 bool KEYIsStarting(void) { return typeAt >= 0 && isAsked; }
 
@@ -127,8 +129,8 @@ static int _Typed(void) {
 
 static const struct { const char *name;uint8_t keys[5]; } layouts[] = {             // Up, down, left, right, fire
     { "Z X ; . RETURN",{ AT(2,2),AT(9,3),AT(1,5),AT(3,5),CODE_RETURN } },
-    { "Z X : / RETURN",{ AT(3,2),AT(8,3),AT(1,5),AT(3,5),CODE_RETURN } },
-    { "Z X K M space",{ AT(6,4),AT(4,4),AT(1,5),AT(3,5),AT(9,0) } },
+    { "Z X ; . SHIFT",{ AT(2,2),AT(9,3),AT(1,5),AT(3,5),ONLY_SHIFT } },
+    { "A Z , . space",{ AT(6,3),AT(1,5),AT(1,2),AT(9,3),AT(9,0) } },
     { "Q A O P space",{ AT(0,4),AT(6,3),AT(2,4),AT(1,4),AT(9,0) } },
     { "Arrows, space",{ CODE_UP,CODE_UP | SHIFTED,CODE_RIGHT | SHIFTED,CODE_RIGHT,AT(9,0) } }
 };
@@ -162,14 +164,18 @@ void KEYUpdate(void) {
     const bool shift = KBDIsUSBKeyDown(KEY_LEFTSHIFT) || KBDIsUSBKeyDown(KEY_RIGHTSHIFT);
     isShift = shift;
     memset(rows,0,sizeof(rows));
+    bool any = false;
     for (int i = 0;i < KEYS;i++) {
         if (!KBDIsUSBKeyDown(keyMap[i].key)) continue;
+        any = true;
+        if (isIgnored) continue;
         const bool other = shift && keyMap[i].shifted != NONE;
         const uint8_t code = other ? keyMap[i].shifted : keyMap[i].code;
         if (other && !(code & SHIFTED)) isShift = false;
         _Press(code);
     }
-    for (int n = 0;n < 2;n++) for (int i = 0;i < 5;i++) if (((sticks[n] | held[n]) >> i) & 1) _Press(layouts[layout].keys[i]);
+    if (!any && !KEYIsStarting()) isIgnored = false;
+    for (int n = 0;n < 2 && !isIgnored;n++) for (int i = 0;i < 5;i++) if (((sticks[n] | held[n]) >> i) & 1) _Press(layouts[layout].keys[i]);
     const int code = _Typed();
     if (code >= 0) { isShift = false;_Press(code); }
     isControl = KBDIsUSBKeyDown(KEY_LEFTCTRL);isRepeat = KBDIsUSBKeyDown(KEY_RIGHTCTRL);
