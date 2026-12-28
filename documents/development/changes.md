@@ -1,5 +1,9 @@
 # Changes, newest first
 
+## 28th December 2026 : version 1.4
+
+- **The menu's lists start in `/acorn-atom`**, if it is there and nothing has been chosen yet, and not at the top of the card.
+
 ## 28th December 2026 : version 1.3
 
 - **On the SD card, everything is in `/acorn-atom`** : the ROMs in `/acorn-atom/system`, which were in `/roms`. Move yours, or it won't find them.
