@@ -1,5 +1,9 @@
 # Changes, newest first
 
+## 28th December 2026 : version 1.1
+
+- **Shift-Pause goes to the launcher's menu**, on a board that has the launcher.
+
 ## 1.0
 
 28th December 2026 :
