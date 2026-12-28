@@ -19,7 +19,7 @@
 //      Nothing tells the tape to stop, as the Atom has no motor control. So it goes only while the ROM is looking at it (as if somebody
 //      had a finger on PAUSE), and a program can take as long as it likes between two files.
 //
-//      Fast, the ROM is given each byte as it asks (atom_cpu.c), and only the tones are played, with the Atom flat out.
+//      Fast, the ROM is given each byte as it asks (atom_cpu.c), and the tones before blocks are skipped.
 //
 
 #include <string.h>
@@ -45,6 +45,7 @@
 #define BITS            (10)                                                        // In a byte, with its start and stop
 #define BYTE_TIME       (BITS * ATM_CLOCK / 300)
 #define TONE_HZ         (2400)
+#define ENOUGH_TONE     (4096 * (int64_t)ATM_CLOCK / (TONE_HZ * 2))                 // What the ROM counts before a block
 #define NEVER           (-10 * (int64_t)ATM_CLOCK)
 
 #define KIND_BYTES      (0x100)                                                     // A .uef's chunks
@@ -157,6 +158,18 @@ bool KEEPINRAM(TAPLevel)(int64_t now) {
     const int thirds = (int)head.done * 3,bit = thirds / 10000,part = thirds % 10000;
     const bool is1 = bit == 0 ? false : (bit > 8) ? true : (head.value >> (bit - 1)) & 1;
     return (part * (is1 ? 16 : 8) / 10000) & 1;
+}
+
+bool TAPToBlock(int64_t now) {
+    looked = now;
+    if (tape == NULL) return false;
+    int64_t tone = 0;
+    if (head.kind == ITEM_BYTE || head.kind == ITEM_NONE) _Next(&head);             // These bytes had no tone.
+    for (;head.kind != ITEM_NONE;_Next(&head)) {
+        if (head.kind == ITEM_BYTE && tone >= ENOUGH_TONE) return true;
+        tone = (head.kind == ITEM_TONE) ? tone + head.length - head.done : 0;
+    }
+    return false;
 }
 
 int TAPTakeByte(int64_t now) {

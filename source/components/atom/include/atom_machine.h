@@ -139,6 +139,7 @@ const char *TAPCommand(void);                                                   
 int TAPPercent(void);                                                               // How far through it is
 void TAPRewind(void);
 bool TAPLevel(int64_t now);                                                         // What is on it now. It moves only while this is asked
+bool TAPToBlock(int64_t now);                                                       // Fast : to the next bytes that have enough tone before them
 int TAPTakeByte(int64_t now);                                                       // Fast : the next, or -1 if there are no more
 void TAPRecord(uint8_t d,int64_t now);                                              // A byte is being saved
 bool TAPIsTurning(void);                                                            // It has been used just now

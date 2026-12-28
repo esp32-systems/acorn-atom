@@ -9,9 +9,9 @@ An Atom has one bit in, one out, and nothing that stops the tape. The ROM does t
 | `Tapes and disks load` | |
 | --- | --- |
 | Normal | `TAPLevel()` gives the wave at this moment, and the ROM reads it |
-| Fast | The ROM is given each byte when it asks. It still listens to the tones, but flat out |
+| Fast | The ROM is given each byte when it asks, and the tape goes straight to the next block, if the tone before it is one that the ROM would have accepted. The rest is flat out |
 
-`atom_cpu.c` puts an opcode that stops a 6502 at three places in its copy of the ROM : reading a byte (`FBEE`), saving one (`FC7C`), and waiting for a key after `PLAY TAPE` (`FC76`). `MEMPeek()` shows what was there before.
+`atom_cpu.c` puts an opcode that stops a 6502 at four places in its copy of the ROM : reading a byte (`FBEE`), saving one (`FC7C`), waiting for a key after `PLAY TAPE` (`FC76`), and listening for the tone before a block (`FB95`). `MEMPeek()` shows what was there before.
 
 **What is saved** goes at the end of the tape, whichever speed it is at.
 

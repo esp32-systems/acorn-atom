@@ -9,12 +9,13 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      Three places in the system ROM have an opcode that stops a 6502. This looks at where it stopped, does what is wanted,
+//      Four places in the system ROM have an opcode that stops a 6502. This looks at where it stopped, does what is wanted,
 //      and lets it go on :
 //
 //          FBEE    A byte is wanted from the tape. If tapes are fast it is given at once, and if not the ROM reads the waves
 //          FC7C    One is being saved. It is put on the tape. If they are fast the ROM doesn't make the waves too
 //          FC76    PLAY TAPE has been printed. If they are fast, and there is one, no key need be pressed
+//          FB95    It counts 4096 half waves of a tone before each block. If they are fast the tape goes straight to the block
 //
 
 #include "common_module.h"
@@ -52,6 +53,7 @@ int KEEPINRAM(CPUSliceDone)(void) { return sliceDone; }
 #define GIVE_BYTE       (0xFC23)                                                    // Adds it to the checksum, and returns
 #define RETURN          (0xFCBC)
 #define READ_KEY        (0xFFE3)
+#define HEARD_TONE      (0xFBB4)                                                    // After the tone. V is set, or CTRL was pressed
 #define FAST_CYCLES     (60)                                                        // What a byte takes, about
 
 /**
@@ -82,6 +84,11 @@ static bool _Trapped(void) {
             memRAM[0x100 | m6502.s] = (m6502.pc + 1) >> 8;m6502.s--;                // (And that was JSR.)
             memRAM[0x100 | m6502.s] = m6502.pc + 1;m6502.s--;
             m6502.pc = READ_KEY;cycles = 6;
+            break;
+        case 0xFB95 + 1:
+            if (isFast && TAPToBlock(now)) { m6502.p |= M6502_P_V;m6502.pc = HEARD_TONE;cycles = FAST_CYCLES;break; }
+            m6502.y = 0;m6502.p = (m6502.p & ~M6502_P_N) | M6502_P_Z;                // (And that was LDY #0.)
+            m6502.pc++;cycles = 2;
             break;
         default: return false;
     }

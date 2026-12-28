@@ -63,12 +63,13 @@ bool MEMInitialise(void) {
 }
 
 /**
- * @brief      The tape routines are stopped at three places, for tapes that load at once. atom_cpu.c has them.
+ * @brief      The tape routines are stopped at four places, for tapes that load at once. atom_cpu.c has them.
  */
-static const struct { uint16_t address;uint8_t was; } traps[] = { { 0xFBEE,0x86 },{ 0xFC7C,0x86 },{ 0xFC76,0x20 } };
+static const struct { uint16_t address;uint8_t was; } traps[] = { { 0xFBEE,0x86 },{ 0xFC7C,0x86 },{ 0xFC76,0x20 },{ 0xFB95,0xA0 } };
+#define TRAPS           ((int)(sizeof(traps) / sizeof(traps[0])))
 
 static void _SetTraps(void) {
-    for (int i = 0;i < 3;i++) {
+    for (int i = 0;i < TRAPS;i++) {
         uint8_t *p = system4K + (traps[i].address & 0xFFF);
         if (*p == traps[i].was) *p = TRAP; else LOG("It isn't the usual system ROM, so tapes aren't fast");
     }
@@ -131,7 +132,7 @@ void MEMLeaveOutDisks(bool on) { isLeftOut = on; }
 uint8_t MEMPeek(uint16_t a) {
     if (memRead[a >> 8] == NULL) return 0xFF;
     const uint8_t d = memRead[a >> 8][a & 0xFF];
-    for (int i = 0;i < 3 && d == TRAP;i++) if (a == traps[i].address) return traps[i].was;
+    for (int i = 0;i < TRAPS && d == TRAP;i++) if (a == traps[i].address) return traps[i].was;
     return d;
 }
 void MEMPoke(uint16_t a,uint8_t d) { if (memWrite[a >> 8] != NULL) memWrite[a >> 8][a & 0xFF] = d; }

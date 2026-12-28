@@ -1,6 +1,6 @@
 # What it has that a real one doesn't
 
-- Tapes and disks start themselves from the menu, and load in a second or two on a PC.
+- Tapes and disks start themselves from the menu, and load in a second or two. The long tones on a tape are skipped, not played.
 - Several kinds of tape file, and all that is saved is kept in its file.
 - A gamepad plays games that were written for keys.
 - The printer is a file.
