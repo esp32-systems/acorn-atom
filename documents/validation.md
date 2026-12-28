@@ -1,6 +1,8 @@
 # What was tried
 
-On the PC, 27th December 2026. This was mostly looking at pictures, after pressing a few keys. Nobody listened, and no game was played to its end.
+27th and 28th December 2026. On the board, its owner tried it, with tapes and disks, and passed it. Tapes were made to load faster after that, which was tried on the PC only.
+
+What is below was on the PC, and was mostly looking at pictures, after pressing a few keys. Nobody listened, and no game was played to its end.
 
 ## 86 programs
 

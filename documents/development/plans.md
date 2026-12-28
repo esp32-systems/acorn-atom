@@ -22,8 +22,8 @@ An Acorn Atom, for the Olimex ESP32-P4-PC, Linux and Windows, by `/aux/systems/c
 - [x] 3. Tapes and disks. *Done when all the programs there are have been tried*
 - [x] 4. Tests, the menu, the debugger, and `control.py`
 - [x] 5. The documents
-- [ ] 6. The board : its speed, picture, sound, keyboard and card
-- [ ] 7. GitHub, if the owner says so, and version 1.0
+- [x] 6. The board : its speed, picture, sound, keyboard and card
+- [x] 7. GitHub, if the owner says so, and version 1.0
 
 ## Put off till later
 

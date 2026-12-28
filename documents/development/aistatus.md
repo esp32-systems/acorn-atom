@@ -2,7 +2,7 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**It works on the PC, 27th December 2026.** BASIC, floating point, tapes, disks, colour, sound, the menu, the debugger and `control.py`. It compiles for the board with no warnings, but **has never run there**. Nothing is on GitHub. `../todo.md` has what is left.
+**It works on the PC and on the board, 28th December 2026.** BASIC, floating point, tapes, disks, colour, sound, the menu, the debugger and `control.py`. Its owner has tried it on the board and passed it. It is at https://github.com/esp32-systems/acorn-atom, and version 1.0 is its first release. `../todo.md` has what is left.
 
 - `../validation.md` has what was tried. Programs were mostly started, not played, and nobody has listened to the sound.
 - `-load file -headless -speed 0 -frames 4000 -screenshot out.ppm` is how they were looked at. The real tapes of Kees van Oss's games need 14,000 frames, or 40,000. `-type` starts when the program has loaded, so it can press keys in it.
