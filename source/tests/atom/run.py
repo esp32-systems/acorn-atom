@@ -31,7 +31,7 @@ everything = tempfile.TemporaryDirectory()                                      
 
 def Storage():
     storage = tempfile.mkdtemp(dir = everything.name)
-    shutil.copytree(ROMS,os.path.join(storage,"roms"))
+    shutil.copytree(os.path.join(ROMS,"acorn-atom"),os.path.join(storage,"acorn-atom","system"))
     return storage
 
 def Run(storage,frames,*options):

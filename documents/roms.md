@@ -2,7 +2,7 @@
 
 They aren't included, as they are copyright and aren't free to publish.
 
-**Put them in `/roms/acorn-atom` on the SD card.** On a PC that is `roms/acorn-atom`, in the directory that the program is in, or `build/roms/acorn-atom` if you built it yourself.
+**Put them in `/acorn-atom/system` on the SD card.** On a PC that is `roms/acorn-atom`, in the directory that the program is in, or `build/roms/acorn-atom` if you built it yourself.
 
 | File | Size | | |
 | --- | --- | --- | --- |
