@@ -28,7 +28,7 @@ If you build it yourself, the file is `source/atom/build/board/p4/firmware.facto
 
 ### Adding the ROMs
 
-Put the board's SD card in your PC. Create a folder on it called `acorn-atom`, and inside that a folder called `system`. Copy the ROM files into the `system` folder, then put the card back in the board and restart it.
+Put the board's SD card in your PC. Create a folder on it called `systems`, inside that one called `roms`, and inside that one called `acorn-atom`. Copy the ROM files into the `acorn-atom` folder, then put the card back in the board and restart it.
 
 If the main ROM is missing, the screen says so. It starts as soon as that is there.
 
