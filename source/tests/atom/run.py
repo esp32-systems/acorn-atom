@@ -134,7 +134,7 @@ def Time():
 def Printer():
     storage = Storage()
     Run(storage,1200,"-type","PRINT $2,\\\"HELLO\\\"\\nPRINT $3\\n".replace("\\\"",'"'))
-    file = os.path.join(storage,"acorn-atom/printer.txt")
+    file = os.path.join(storage,"software/acorn-atom/printer.txt")
     text = open(file).read() if os.path.exists(file) else ""
     yield "What is printed is in a file","HELLO" in text,repr(text)
 
