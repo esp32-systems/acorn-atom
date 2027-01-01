@@ -14,7 +14,7 @@ test: build/i8271test
 
 build/i8271test: i8271test.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ i8271test.c ../src/i8271.c
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ i8271test.c ../src/i8271.c
 
 clean:
 	rm -rf build

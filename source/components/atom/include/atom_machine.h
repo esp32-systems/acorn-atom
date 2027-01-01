@@ -15,7 +15,7 @@
 #include "i8255_module.h"
 #include "i8271_module.h"
 #include "mc6847_module.h"
-#include "via_module.h"
+#include "6522.h"
 #include "roms_module.h"
 
 #define ATM_NAME        "acorn-atom"                                                // The directories on the card : /software/acorn-atom and /systems/roms/acorn-atom
