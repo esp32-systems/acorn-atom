@@ -41,6 +41,7 @@ Letters, digits and signs are as they are on the PC's keys. SHIFT and a letter i
 | Right Ctrl | REPT |
 | Print Screen | The menu |
 | Scroll Lock | The debugger |
+| Ctrl-F12 | Turbo, on or off |
 | Ctrl-Escape | Restart, as if it was turned off and on |
 
 An Atom has no joystick port, and games are played with keys. A gamepad presses a set of them, and "Joystick" in the menu chooses which. All four buttons fire.

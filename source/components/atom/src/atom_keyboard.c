@@ -179,7 +179,7 @@ void KEYUpdate(void) {
     const int code = _Typed();
     if (code >= 0) { isShift = false;_Press(code); }
     isControl = KBDIsUSBKeyDown(KEY_LEFTCTRL);isRepeat = KBDIsUSBKeyDown(KEY_RIGHTCTRL);
-    const bool isBreak = KBDIsUSBKeyDown(KEY_F12);
+    const bool isBreak = KBDIsUSBKeyDown(KEY_F12) && !isControl && !isRepeat; // (Ctrl-F12 is turbo.)
     if (isBreak && !wasBreak) ATMPressBreak();
     wasBreak = isBreak;
 }

@@ -11,6 +11,7 @@
 //
 //      Print Screen    The menu
 //      Ctrl-Escape     Restart
+//      Ctrl-F12        Turbo, on or off
 //
 
 #include <stdlib.h>
@@ -27,7 +28,7 @@
 #define CTRL            (0x11)                                                      // Either
 #define READY_FRAMES    (150)                                                       // It is at the prompt by now.
 
-static volatile bool resetWanted = false;
+static volatile bool turboWanted = false,resetWanted = false;
 static char *toType = NULL;
 static int waitFrames = 0;
 
@@ -40,6 +41,7 @@ static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {
     DBGKeyPressed(code);
     #endif
     if (code == KEY_ESC && (modifiers & CTRL)) resetWanted = true;
+    if (code == KEY_F12 && (modifiers & CTRL)) turboWanted = true;
 }
 
 void INPInitialise(void) { KBDSetKeyHandler(_KeyChanged); }
@@ -77,5 +79,6 @@ void INPUpdate(void) {
         const bool isIn = p != NULL && p->connected;
         KEYSetStick(i,!isIn ? 0 : (p->dy < 0) | (p->dy > 0) << 1 | (p->dx < 0) << 2 | (p->dx > 0) << 3 | (p->a || p->b || p->x || p->y) << 4);
     }
+    if (turboWanted) { turboWanted = false;ATMSetTurbo(!ATMGetTurbo()); }
     if (resetWanted) { resetWanted = false;INPRestart(); }
 }
