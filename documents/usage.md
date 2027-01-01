@@ -75,11 +75,11 @@ What is written is saved to the file a few seconds after the last of it.
 
 The first three change at the next restart.
 
-**The printer** is `/acorn-atom/printer.txt` on the storage. CTRL-B (or `PRINT $2`) starts printing, and CTRL-C (`$3`) stops it.
+**The printer** is `/software/acorn-atom/printer.txt` on the storage. CTRL-B (or `PRINT $2`) starts printing, and CTRL-C (`$3`) stops it.
 
 **"CPU"** can be "Turbo" : the processor runs as fast as it will go, but the picture, sound and clocks don't.
 
-What you choose is kept in `atom.cfg`, which on the board is in `/acorn-atom` on the SD card.
+What you choose is kept in `atom.cfg`, which on the board is in `/software/acorn-atom` on the SD card.
 
 ## The debugger
 

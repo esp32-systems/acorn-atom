@@ -10,14 +10,14 @@
 // *******************************************************************************************
 //
 //      It is on the 6522 : seven bits on port A, a strobe on CA2, and busy on bit 7, which it never is. What is printed (CTRL-B starts
-//      it, and CTRL-C stops it) goes on the end of /acorn-atom/printer.txt when it has been quiet for a second.
+//      it, and CTRL-C stops it) goes on the end of /software/acorn-atom/printer.txt when it has been quiet for a second.
 //
 
 #include "common_module.h"
 #include "storage_module.h"
 #include "atom_machine.h"
 
-#define FILE_NAME       "/" ATM_NAME "/printer.txt"
+#define FILE_NAME       "/software/" ATM_NAME "/printer.txt"
 #define SAVE_AFTER      (ATM_CLOCK)
 
 static uint8_t text[1024];
@@ -28,7 +28,7 @@ void PRNFlush(void) {
     if (count == 0) return;
     FSOBJECTINFO info;
     if (STGIsAvailable()) {
-        FSCreateDirectory("/" ATM_NAME);
+        FSCreateDirectory("/software");FSCreateDirectory("/software/" ATM_NAME);
         const bool isThere = FSStatus(FILE_NAME,&info) == 0;
         const int32_t h = FSOpenMode(FILE_NAME,isThere ? FSMODE_READ | FSMODE_WRITE : FSMODE_CREATE | FSMODE_WRITE);
         if (h >= 0) { if (isThere) FSSeek(h,FSSize(h));FSWrite(h,text,count);FSClose(h); } else LOG("Can't write to " FILE_NAME);

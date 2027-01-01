@@ -18,7 +18,7 @@
 #include "via_module.h"
 #include "roms_module.h"
 
-#define ATM_NAME        "acorn-atom"                                                // The directories on the card : /acorn-atom and /systems/roms/acorn-atom
+#define ATM_NAME        "acorn-atom"                                                // The directories on the card : /software/acorn-atom and /systems/roms/acorn-atom
 #define ATM_CLOCK       (1000000)
 #define ATM_LINES       (262)
 #define ATM_FRAME       (ATM_LINES * 572 / 9)                                       // Cycles : a line is 227.5 of the 6847's, at 3.579545MHz. 60.05 frames a second
@@ -150,5 +150,5 @@ void TAPUpdate(void);                                                           
 void TAPFlush(void);                                                                // Save it now
 //      atom_printer.c
 void PRNStrobe(uint8_t d);                                                          // A character for it
-void PRNUpdate(void);                                                               // Write them to /acorn-atom/printer.txt. Call it each frame
+void PRNUpdate(void);                                                               // Write them to /software/acorn-atom/printer.txt. Call it each frame
 void PRNFlush(void);

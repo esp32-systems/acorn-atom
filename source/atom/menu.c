@@ -94,7 +94,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/acorn-atom",&info) >= 0 && info.isDirectory) strcpy(directory,"/acorn-atom");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/acorn-atom",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/acorn-atom");
 }
 
 static void _Open(void);
